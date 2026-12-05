@@ -20,9 +20,13 @@ local camera = workspace.CurrentCamera
 
 local rig = Ragdollizer.new(character)
 
-local remotesFolder = ReplicatedStorage:WaitForChild("ActiveRagdollRemotes")
-local ragdollRemote = remotesFolder:WaitForChild("Ragdoll") :: RemoteEvent
-local impulseRemote = remotesFolder:WaitForChild("Impulse") :: RemoteEvent
+local remotesFolder = ReplicatedStorage:WaitForChild("ActiveRagdollRemotes", 10)
+local ragdollRemote = remotesFolder and remotesFolder:WaitForChild("Ragdoll", 5)
+local impulseRemote = remotesFolder and remotesFolder:WaitForChild("Impulse", 5)
+
+if not (ragdollRemote and impulseRemote) then
+	warn("[ActiveRagdoll] server remotes missing - knockback/ragdoll API disabled. Is ActiveRagdollServer running in ServerScriptService?")
+end
 
 local rayParams = RaycastParams.new()
 rayParams.FilterType = Enum.RaycastFilterType.Exclude
@@ -154,16 +158,20 @@ UserInputService.JumpRequest:Connect(function()
 	rootPart:ApplyImpulse(Vector3.new(0, rootPart.AssemblyMass * Config.Movement.JumpSpeed, 0))
 end)
 
-ragdollRemote.OnClientEvent:Connect(function(duration: number?)
-	enterRagdoll()
-	if duration then
-		tryGetUpAfter(duration)
-	end
-end)
+if ragdollRemote then
+	(ragdollRemote :: RemoteEvent).OnClientEvent:Connect(function(duration: number?)
+		enterRagdoll()
+		if duration then
+			tryGetUpAfter(duration)
+		end
+	end)
+end
 
-impulseRemote.OnClientEvent:Connect(function(impulse: Vector3, stunTime: number?)
-	applyImpulse(impulse, stunTime or 0)
-end)
+if impulseRemote then
+	(impulseRemote :: RemoteEvent).OnClientEvent:Connect(function(impulse: Vector3, stunTime: number?)
+		applyImpulse(impulse, stunTime or 0)
+	end)
+end
 
 humanoid.Died:Connect(function()
 	enterRagdoll()

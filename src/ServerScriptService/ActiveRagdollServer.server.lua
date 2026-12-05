@@ -6,9 +6,19 @@
 local Players = game:GetService("Players")
 local ServerScriptService = game:GetService("ServerScriptService")
 
-local RagdollService = require(ServerScriptService.RagdollService)
+local serviceModule = ServerScriptService:FindFirstChild("RagdollService")
+if not serviceModule then
+	warn("[ActiveRagdoll] RagdollService ModuleScript not found in ServerScriptService - add it (see README). Character setup will still run.")
+end
 
-RagdollService.Init()
+local ok, RagdollService = pcall(require, serviceModule)
+if not ok then
+	warn("[ActiveRagdoll] RagdollService failed to load: " .. tostring(RagdollService))
+end
+
+if ok then
+	RagdollService.Init()
+end
 
 local function onCharacterAdded(character: Model)
 	local humanoid = character:WaitForChild("Humanoid") :: Humanoid
