@@ -1,0 +1,21 @@
+{
+	"name": "ActiveRagdollGunsaw",
+	"tree": {
+		"$className": "DataModel",
+		"ReplicatedStorage": {
+			"ActiveRagdoll": {
+				"$path": "src/ReplicatedStorage/ActiveRagdoll"
+			}
+		},
+		"ServerScriptService": {
+			"$path": "src/ServerScriptService"
+		},
+		"StarterPlayer": {
+			"$className": "StarterPlayer",
+			"StarterCharacterScripts": {
+				"$className": "StarterPlayerScripts",
+				"$path": "src/StarterPlayer/StarterCharacterScripts"
+			}
+		}
+	}
+}
